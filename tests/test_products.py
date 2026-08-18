@@ -1,6 +1,10 @@
+import allure
 import pytest
 
 
+@allure.feature("Products & Cart")
+@allure.severity(allure.severity_level.NORMAL)
+@allure.title("Searching for a product returns matching results")
 @pytest.mark.smoke
 def test_search_product(home_page):
     products_page = home_page.go_to_products()
@@ -11,6 +15,9 @@ def test_search_product(home_page):
     assert products_page.product_count() > 0
 
 
+@allure.feature("Products & Cart")
+@allure.severity(allure.severity_level.CRITICAL)
+@allure.title("Adding a product updates the cart")
 @pytest.mark.regression
 def test_add_product_to_cart(home_page):
     products_page = home_page.go_to_products()

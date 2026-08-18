@@ -44,6 +44,17 @@ pip install -r requirements.txt
 playwright install
 ```
 
+### Allure report (optional but recommended)
+
+`allure-pytest` (Python side) is already in `requirements.txt`. To *view* the interactive report
+you also need the Allure commandline tool, which is a separate Java-based CLI, not a pip package:
+
+```powershell
+# Requires Java (JRE 8+) already installed
+npm install -g allure-commandline
+allure --version   # sanity check
+```
+
 ## Running tests
 
 ```powershell
@@ -63,8 +74,40 @@ pytest --headed --slowmo 500
 pytest --browser firefox
 ```
 
-An HTML report is generated at `reports/report.html` after each run.
-Screenshots for failed tests are saved to `screenshots/`.
+A self-contained `pytest-html` report is generated at `reports/report.html` after each run.
+Screenshots for failed tests are saved to `screenshots/` and also attached directly to the
+matching test in the Allure report.
+
+## Allure report
+
+Every `pytest` run already writes raw Allure results to `reports/allure-results/` (wired up via
+`--alluredir` in `pytest.ini`). Turn those into the interactive report:
+
+```powershell
+# Build a static HTML report and open it
+allure generate reports/allure-results -o reports/allure-report --clean
+allure open reports/allure-report
+
+# Or skip the static build and serve results directly (opens a browser automatically)
+allure serve reports/allure-results
+```
+
+What you get, beyond pytest-html:
+- **Steps** — every `BasePage` action (`click`, `fill`, `select_option`, `wait_for_visible`, ...)
+  is decorated with `@allure.step`, so each test expands into a readable, timed action log —
+  useful for seeing exactly which step a failure happened on without reading the traceback.
+- **Features/severity** — each test carries `@allure.feature("...")` and
+  `@allure.severity(...)`, so the report's "Behaviors" view groups tests by page
+  (Login / Signup / Products & Cart / Contact Us) rather than by file.
+- **Failure screenshots** — the `conftest.py` hook that saves a screenshot on failure also
+  attaches it (plus the failing page's URL) directly onto that test's page in the report.
+- **Trend/History** — if you keep `reports/allure-report/history/` around between runs
+  (`allure generate` picks it up automatically from the previous `allure-report/history` folder,
+  so copy it forward, or point CI at a persistent results dir), the Overview page's "Trend" chart
+  starts showing pass/fail history across runs instead of "nothing to show."
+
+`reports/` is gitignored, so results/report directories are regenerated locally or in CI — they're
+never committed.
 
 ## Design notes
 

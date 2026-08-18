@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 
+import allure
 import pytest
 
 from pages.home_page import HomePage
@@ -24,4 +25,9 @@ def pytest_runtest_makereport(item, call):
         if page is not None:
             os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
             safe_name = item.name.replace("[", "_").replace("]", "_")
-            page.screenshot(path=os.path.join(SCREENSHOTS_DIR, f"{safe_name}.png"))
+            screenshot_path = os.path.join(SCREENSHOTS_DIR, f"{safe_name}.png")
+            page.screenshot(path=screenshot_path)
+            allure.attach.file(
+                screenshot_path, name="Failure screenshot", attachment_type=allure.attachment_type.PNG
+            )
+            allure.attach(page.url, name="URL at failure", attachment_type=allure.attachment_type.TEXT)
